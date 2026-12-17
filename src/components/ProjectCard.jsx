@@ -1,7 +1,10 @@
-import LivePreview from './LivePreview'
+import { useState } from 'react'
+import { slugify } from '../data/slugify'
 
 export default function ProjectCard({ project }) {
   const { title, tag, description, stack = [], live, github, image, gradient } = project
+  const [failed, setFailed] = useState(false)
+  const src = image || `/projects/${slugify(title)}.jpg`
   const host = live ? live.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'coming-soon'
 
   return (
@@ -18,15 +21,20 @@ export default function ProjectCard({ project }) {
           </div>
 
           <div className={`relative aspect-[16/10] overflow-hidden bg-gradient-to-br ${gradient}`}>
-            {/* الاسم يظهر لحد ما المعاينة تحمّل */}
             <div className="absolute inset-0 grid place-items-center font-serif text-2xl font-bold text-[#4c1d95]/70">
               {title}
             </div>
-            {image ? (
-              <img src={image} alt={`${title} preview`} draggable={false} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
-            ) : live ? (
-              <LivePreview url={live} title={title} />
-            ) : null}
+            {!failed && (
+              <img
+                src={src}
+                alt={`${title} preview`}
+                draggable={false}
+                loading="lazy"
+                decoding="async"
+                onError={() => setFailed(true)}
+                className="absolute inset-0 h-full w-full object-cover object-top"
+              />
+            )}
           </div>
         </div>
       </div>
